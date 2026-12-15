@@ -2,10 +2,10 @@ using LegacyOrders.Domain;
 
 namespace LegacyOrders.Application;
 
-public sealed class OrderService
+public static class OrderService
 {
     // Intentionally long and branchy method for analyzers / refactoring agents.
-    public decimal CalculateDiscount(Order order, bool isBlackFriday, bool isVip, int previousOrders, bool hasCoupon)
+    public static decimal CalculateDiscount(Order order, bool isBlackFriday, bool isVip, int previousOrders, bool hasCoupon)
     {
         decimal discount = 0;
 
@@ -37,7 +37,7 @@ public sealed class OrderService
         return discount;
     }
 
-    public bool IsEmailValid(string email)
+    public static bool IsEmailValid(string email)
     {
         // intentionally naive for code quality discussions
         return email.Contains("@");
