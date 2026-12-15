@@ -1,0 +1,81 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "01 · Build",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/LegacyOrders.sln"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "02 · Test baseline",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "test",
+        "${workspaceFolder}/LegacyOrders.sln",
+        "--no-build"
+      ],
+      "dependsOn": "01 · Build",
+      "problemMatcher": []
+    },
+    {
+      "label": "03 · NDepend standalone analysis",
+      "type": "process",
+      "command": "${input:ndependDir}\\NDepend.Console.exe",
+      "args": [
+        "${workspaceFolder}\\LegacyOrders.ndproj",
+        "/ViewReport"
+      ],
+      "dependsOn": "01 · Build",
+      "problemMatcher": []
+    },
+    {
+      "label": "04 · NDepend.AI + Copilot CLI (interactive)",
+      "type": "process",
+      "command": "${input:ndependDir}\\NDepend.AI.exe",
+      "args": [
+        "-command",
+        "fix-issues",
+        "-ndproj-or-slnx",
+        "${workspaceFolder}\\LegacyOrders.ndproj",
+        "-aiprovider",
+        "CopilotCLI",
+        "-max-issues",
+        "5",
+        "-no-coverage-phase"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "05 · Verify after remediation",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "test",
+        "${workspaceFolder}/LegacyOrders.sln"
+      ],
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "ndependDir",
+      "type": "promptString",
+      "description": "NDepend installation directory (Windows)",
+      "default": "C:\\Tools\\NDepend"
+    }
+  ]
+}
